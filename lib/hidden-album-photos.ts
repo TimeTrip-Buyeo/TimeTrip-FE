@@ -1,9 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
-// Frontend-only "delete": the selfie photo stays on the server (there's no
-// delete endpoint yet), but its id is remembered here so the album grid, the
-// photo viewer, and the 부여세컷 picker all filter it out — permanently, since
-// this is persisted to the device. Cleared on app uninstall.
+// Keep deleted IDs so stale server responses and synced local copies stay out
+// of the album and collage picker.
 const STORAGE_KEY = "album.hiddenSelfiePhotoIds";
 
 const hiddenIds = new Set<number>();

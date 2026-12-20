@@ -108,22 +108,22 @@ function confirmDeleteSelfiePhoto(
     {
       text: t.deleteConfirmButton,
       style: "destructive",
-      onPress: () => {
-        // Persisted local hide — the reliable part. This is per-device: the
-        // photo still lives on the server, so it reappears on another device
-        // or a reinstall (product decision — no server delete endpoint yet).
+      onPress: async () => {
+        try {
+          await deleteAlbumPhoto(selfiePhotoId);
+        } catch {
+          Alert.alert(t.deleteErrorMessage);
+          return;
+        }
         hideAlbumPhoto(selfiePhotoId);
         onDeleted?.();
-        // Best-effort real delete: silently succeeds the moment the backend
-        // adds DELETE /api/selfie-photos/{id} (see lib/api/album.ts). Fails
-        // quietly until then — the local hide already covers the UX.
-        void deleteAlbumPhoto(selfiePhotoId).catch(() => {});
       },
     },
   ]);
 }
 
 function useRemoteAlbumPhotos(locationId: LocationId, locale: Locale) {
+  const hiddenIds = useHiddenAlbumPhotoIds();
   const [remotePhotos, setRemotePhotos] = useState<RemoteAlbumPhoto[]>([]);
 
   useEffect(() => {
@@ -166,7 +166,7 @@ function useRemoteAlbumPhotos(locationId: LocationId, locale: Locale) {
     };
   }, [locale, locationId]);
 
-  return { remotePhotos };
+  return { remotePhotos: remotePhotos.filter((photo) => !hiddenIds.has(photo.selfiePhotoId)) };
 }
 
 export default function AlbumScreen() {
@@ -635,7 +635,10 @@ function AlbumDetail({ locationId }: { locationId: LocationId }) {
   const mapT = mapScreenText[locale];
   const entry = ALBUM_ENTRIES[locationId];
   const { photosByLocation, removePhoto } = useCapturedPhotos();
-  const capturedPhotos = photosByLocation[locationId] ?? [];
+  const hiddenIds = useHiddenAlbumPhotoIds();
+  const capturedPhotos = (photosByLocation[locationId] ?? []).filter(
+    (photo) => photo.serverSelfiePhotoId === undefined || !hiddenIds.has(photo.serverSelfiePhotoId),
+  );
   const { remotePhotos } = useRemoteAlbumPhotos(locationId, locale);
   const [isEditMode, setIsEditMode] = useState(false);
   const [sortOldestFirst, setSortOldestFirst] = useState(false);
@@ -749,12 +752,7 @@ function AlbumDetail({ locationId }: { locationId: LocationId }) {
         <View style={styles.photoGrid}>
           {displayedCapturedPhotos.map((captured) => {
             const isRemote = captured.id.startsWith("remote-");
-            // A locally-captured photo that already synced to the server
-            // (serverSelfiePhotoId set) can't actually be deleted there —
-            // "deleting" it here only hid it until the next server fetch
-            // resurrected it. Treat it as non-deletable, same as isRemote.
-            const isSynced = !isRemote && (captured as CapturedPhoto).serverSelfiePhotoId !== undefined;
-            const canDelete = !isRemote && !isSynced;
+            const serverId = "selfiePhotoId" in captured ? captured.selfiePhotoId : captured.serverSelfiePhotoId;
             // Only local captures carry pose info (the server doesn't return
             // which pose was used) — combined with the character's name so
             // the grid caption reads "법왕 · 포즈 1", matching the viewer and
@@ -779,7 +777,11 @@ function AlbumDetail({ locationId }: { locationId: LocationId }) {
                 style={({ pressed }) => [styles.photoCard, pressed && styles.photoCardPressed]}
                 onPress={() =>
                   isEditMode
-                    ? canDelete && removePhoto(locationId, captured.id)
+                    ? serverId !== undefined
+                      ? confirmDeleteSelfiePhoto(serverId, t, () => {
+                          if (!isRemote) removePhoto(locationId, captured.id);
+                        })
+                      : removePhoto(locationId, captured.id)
                     : router.push({ pathname: "/album", params: { locationId, photo: captured.id } })
                 }>
                 <Image
@@ -794,7 +796,7 @@ function AlbumDetail({ locationId }: { locationId: LocationId }) {
                     </Text>
                   </View>
                 )}
-                {isEditMode && canDelete && (
+                {isEditMode && (
                   <View style={styles.deleteBadge}>
                     <FontAwesome5 name="trash-alt" size={12} color="#fff" solid />
                   </View>
@@ -828,7 +830,11 @@ function PhotoViewer({ locationId, photoParam }: { locationId: LocationId; photo
   const entry = ALBUM_ENTRIES[locationId];
   const { photosByLocation } = useCapturedPhotos();
   const { remotePhotos } = useRemoteAlbumPhotos(locationId, locale);
-  const captured = (photosByLocation[locationId] ?? []).find((item) => item.id === photoParam);
+  const hiddenIds = useHiddenAlbumPhotoIds();
+  const captured = (photosByLocation[locationId] ?? []).find(
+    (item) => item.id === photoParam &&
+      (item.serverSelfiePhotoId === undefined || !hiddenIds.has(item.serverSelfiePhotoId)),
+  );
   const remotePhoto = remotePhotos.find((item) => item.id === photoParam);
   const buyeoCutCollectionItemId = captured?.collectionItemId ?? remotePhoto?.collectionItemId;
   const collectionItemName = captured?.collectionItemName ?? remotePhoto?.collectionItemName;

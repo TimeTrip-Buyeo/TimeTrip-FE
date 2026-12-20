@@ -384,7 +384,9 @@ export default function BuyeoCutScreen() {
       const capturedPhotos = photosByLocation[location.id] ?? [];
       // photo.uri is already a flattened composite (background + person cutout
       // baked in by photo-save.tsx's captureRef).
-      return capturedPhotos.map((photo) => ({
+      return capturedPhotos.filter(
+        (photo) => photo.serverSelfiePhotoId === undefined || !hiddenPhotoIds.has(photo.serverSelfiePhotoId),
+      ).map((photo) => ({
         id: photo.id,
         locationId: location.id,
         source: { uri: photo.uri },
@@ -430,7 +432,7 @@ export default function BuyeoCutScreen() {
         items,
       }))
       .filter((section) => section.items.length > 0);
-  }, [photosByLocation, remoteSelfies]);
+  }, [photosByLocation, remoteSelfies, hiddenPhotoIds]);
 
   // Coming in from a specific figure's album detail — default the section
   // filter to that figure (once, so the user can still switch to 전체). From
