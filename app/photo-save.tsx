@@ -13,6 +13,7 @@ import { PERSON_POSES, resolveCapturedPoseLabel } from "@/constants/poses";
 import { albumScreenText, mapScreenText, personCameraText } from "@/constants/translations";
 import { useCapturedPhotos } from "@/hooks/use-captured-photos";
 import { useLanguage } from "@/hooks/use-language";
+import { useOpenBuyeoCut } from "@/hooks/use-open-buyeo-cut";
 import { saveSelfiePhoto } from "@/lib/api/selfies";
 import {
   PERSON_OVERLAY_BLEED_FRACTION,
@@ -88,6 +89,7 @@ export default function PhotoSaveScreen() {
 
   const insets = useSafeAreaInsets();
   const { locale } = useLanguage();
+  const openBuyeoCut = useOpenBuyeoCut();
   const t = personCameraText[locale];
   const albumT = albumScreenText[locale];
   const mapT = mapScreenText[locale];
@@ -410,12 +412,7 @@ export default function PhotoSaveScreen() {
       <View style={[styles.actionBar, { paddingBottom: insets.bottom + 16 }]}>
         <Pressable
           style={styles.sideButton}
-          onPress={() =>
-            router.push({
-              pathname: "/buyeo-cut",
-              params: collectionItemId !== null ? { collectionItemId: String(collectionItemId) } : {},
-            })
-          }>
+          onPress={() => void openBuyeoCut(collectionItemId)}>
           <View style={styles.sideCircle}>
             <GripRectIcon />
           </View>

@@ -22,6 +22,7 @@ import { GUNGSEO_FONT_BOLD } from "@/constants/fonts";
 import { PERSON_POSES, remotePoseLabel } from "@/constants/poses";
 import { albumScreenText, mapScreenText, personCameraText, type Locale } from "@/constants/translations";
 import { useLanguage } from "@/hooks/use-language";
+import { useOpenBuyeoCut } from "@/hooks/use-open-buyeo-cut";
 import { getCollectionItemPoses, type CollectionItemPose } from "@/lib/api/collection-item-poses";
 import { toApiUrl } from "@/lib/api/client";
 import {
@@ -164,6 +165,7 @@ export default function PersonCameraScreen() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { locale } = useLanguage();
+  const openBuyeoCut = useOpenBuyeoCut();
 
   const mapT = mapScreenText[locale];
   const t = personCameraText[locale];
@@ -574,12 +576,7 @@ export default function PersonCameraScreen() {
       <View style={[styles.actionBar, { paddingBottom: insets.bottom + 24 }]}>
         <Pressable
           style={styles.sideButton}
-          onPress={() =>
-            router.push({
-              pathname: "/buyeo-cut",
-              params: collectionItemId !== null ? { collectionItemId: String(collectionItemId) } : {},
-            })
-          }>
+          onPress={() => void openBuyeoCut(collectionItemId)}>
           <View style={styles.sideCircle}>
             <GripRectIcon />
           </View>

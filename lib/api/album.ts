@@ -52,8 +52,6 @@ export function getAlbumPhotoDetail(selfiePhotoId: number, language?: string): P
   return apiGet<AlbumPhotoDetailResponse>(`/api/albums/photos/${selfiePhotoId}${languageQuery(language)}`);
 }
 
-// Counterpart to POST /api/selfie-photos (lib/api/selfies.ts). If the backend
-// exposes deletion under a different path, only this line needs to change.
 export function deleteAlbumPhoto(selfiePhotoId: number): Promise<null> {
   return apiDelete<null>(`/api/selfie-photos/${selfiePhotoId}`);
 }
