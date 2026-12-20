@@ -379,6 +379,7 @@ export default function BuyeoCutScreen() {
   }, [frames]);
 
   const allSections = useMemo(() => {
+    const remoteIds = new Set(remoteSelfies.map((photo) => photo.selfiePhotoId));
     // Local captures already carry their own locationId — flatten every
     // location's bucket (not just the ones with an ALBUM_ENTRIES entry).
     const localItems: PickerItem[] = MAP_LOCATIONS.flatMap((location) => {
@@ -386,7 +387,7 @@ export default function BuyeoCutScreen() {
       // photo.uri is already a flattened composite (background + person cutout
       // baked in by photo-save.tsx's captureRef).
       return capturedPhotos.filter(
-        (photo) => photo.serverSelfiePhotoId === undefined || !hiddenPhotoIds.has(photo.serverSelfiePhotoId),
+        (photo) => photo.serverSelfiePhotoId === undefined || remoteIds.has(photo.serverSelfiePhotoId),
       ).map((photo) => ({
         id: photo.id,
         locationId: location.id,
@@ -433,7 +434,7 @@ export default function BuyeoCutScreen() {
         items,
       }))
       .filter((section) => section.items.length > 0);
-  }, [photosByLocation, remoteSelfies, hiddenPhotoIds]);
+  }, [photosByLocation, remoteSelfies]);
 
   // Coming in from a specific figure's album detail — default the section
   // filter to that figure (once, so the user can still switch to 전체). From

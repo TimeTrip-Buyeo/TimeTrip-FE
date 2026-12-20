@@ -25,7 +25,6 @@ export function countSelectablePhotos(
   for (const photo of local) {
     const id = photo.serverSelfiePhotoId;
     if (id === undefined) ids.add(`local:${photo.id}`);
-    else if (!hidden.has(id)) ids.add(`server:${id}`);
   }
   return ids.size;
 }
