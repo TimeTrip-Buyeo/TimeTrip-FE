@@ -25,6 +25,7 @@ import { albumScreenText, mapScreenText, type Locale } from "@/constants/transla
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useCapturedPhotos, type CapturedPhoto } from "@/hooks/use-captured-photos";
 import { useLanguage } from "@/hooks/use-language";
+import { useOpenBuyeoCut } from "@/hooks/use-open-buyeo-cut";
 import { useHiddenAlbumPhotoIds } from "@/hooks/use-hidden-album-photos";
 import { deleteAlbumPhoto, getAlbumPhotoDetail, getAlbumPhotos, getAlbums, type AlbumResponse } from "@/lib/api/album";
 import { getCollectionItemDetail } from "@/lib/api/collections";
@@ -272,15 +273,11 @@ function AlbumCardText({ album }: { album: AlbumResponse }) {
 }
 
 function BuyeoCutFab({ bottom, collectionItemId }: { bottom: number; collectionItemId?: number }) {
+  const openBuyeoCut = useOpenBuyeoCut();
   return (
     <Pressable
       style={[styles.fab, { bottom }]}
-      onPress={() =>
-        router.push({
-          pathname: "/buyeo-cut",
-          params: collectionItemId !== undefined ? { collectionItemId: String(collectionItemId) } : {},
-        })
-      }>
+      onPress={() => void openBuyeoCut(collectionItemId)}>
       <GripRectIcon />
     </Pressable>
   );
@@ -823,6 +820,7 @@ function AlbumDetail({ locationId }: { locationId: LocationId }) {
 }
 
 function PhotoViewer({ locationId, photoParam }: { locationId: LocationId; photoParam: string }) {
+  const openBuyeoCut = useOpenBuyeoCut();
   const insets = useSafeAreaInsets();
   const { locale } = useLanguage();
   const t = albumScreenText[locale];
@@ -924,15 +922,7 @@ function PhotoViewer({ locationId, photoParam }: { locationId: LocationId; photo
       <View style={[styles.viewerActions, { paddingBottom: insets.bottom + 16 }]}>
         <Pressable
           style={styles.viewerSideButton}
-          onPress={() =>
-            router.push({
-              pathname: "/buyeo-cut",
-              params:
-                buyeoCutCollectionItemId !== undefined
-                  ? { collectionItemId: String(buyeoCutCollectionItemId) }
-                  : {},
-            })
-          }>
+          onPress={() => void openBuyeoCut(buyeoCutCollectionItemId)}>
           <View style={styles.viewerSideCircle}>
             <GripRectIcon />
           </View>

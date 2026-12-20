@@ -18,6 +18,7 @@ import { buyeoCutScreenText, mapScreenText, type Locale } from "@/constants/tran
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useCapturedPhotos } from "@/hooks/use-captured-photos";
 import { useHiddenAlbumPhotoIds } from "@/hooks/use-hidden-album-photos";
+import { BUYEO_CUT_PHOTO_COUNT } from "@/hooks/use-open-buyeo-cut";
 import { useLanguage } from "@/hooks/use-language";
 import { toApiUrl } from "@/lib/api/client";
 import { getFrames } from "@/lib/api/collage";
@@ -47,7 +48,7 @@ async function getMediaLibraryModule(): Promise<ExpoMediaLibraryModule | null> {
 
 // "부여세컷" = "Buyeo 3-cut" (세 = three), matching Figma's own progress
 // example ("2 / 3", node 0:1418) — not a 4-photo strip.
-const SLOT_COUNT = 3;
+const SLOT_COUNT = BUYEO_CUT_PHOTO_COUNT;
 const ALL_FILTER = "all" as const;
 type ThemeFilter = string | typeof ALL_FILTER;
 
